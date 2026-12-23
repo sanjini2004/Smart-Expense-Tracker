@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Overview · SmartSpend{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">YOUR FINANCIAL SNAPSHOT</div><h1>Good day, <span>Guest.</span></h1><p>Here’s what’s happening with your money.</p></div><a class="button primary" href="#add-expense">＋ Add expense</a></section>
+<section class="stats-grid">
+  <article class="stat-card dark-card"><div class="stat-top"><span>Total spent this month</span><span class="stat-icon">₹</span></div><div class="stat-value">₹{{ "%.2f"|format(total) }}</div><div class="stat-note"><span class="green-dot"></span> {{ month_label }}</div><div class="card-decoration"></div></article>
+  <article class="stat-card"><div class="stat-top"><span>All transactions</span><span class="stat-icon purple">↗</span></div><div class="stat-value">{{ count }}</div><div class="stat-note muted">Expenses recorded so far</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Categories used</span><span class="stat-icon orange">▤</span></div><div class="stat-value">{{ categories|length }}</div><div class="stat-note muted">This month</div></article>
+</section>
+<section class="content-grid">
+  <article class="panel" id="add-expense"><div class="panel-heading"><div><div class="eyebrow">QUICK ENTRY</div><h2>Add an expense</h2></div><span class="heading-icon">＋</span></div>
+    <form action="{{ url_for('add_expense') }}" method="post" class="expense-form">
+      <label>What did you spend on?<input name="title" maxlength="80" placeholder="e.g. Lunch with friends" required></label>
+      <div class="form-row"><label>Amount (₹)<input type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" required></label><label>Category<select name="category" required>{% for category in categories_list %}<option>{{ category }}</option>{% endfor %}</select></label></div>
+      <label>Date<input type="date" name="expense_date" value="{{ today }}" required></label>
+      <label>Notes <span class="optional">OPTIONAL</span><textarea name="notes" rows="2" maxlength="250" placeholder="Add a short note..."></textarea></label>
+      <button class="button primary full" type="submit">Save expense <span>→</span></button>
+    </form>
+  </article>
+  <article class="panel category-panel"><div class="panel-heading"><div><div class="eyebrow">SPENDING BREAKDOWN</div><h2>By category</h2></div><span class="subtle-label">This month</span></div>
+    {% if categories %}{% set max_total = categories[0].total %}<div class="category-list">{% for item in categories %}<div class="category-item"><div class="category-line"><span><i class="category-dot dot-{{ loop.index0 % 5 }}"></i>{{ item.category }}</span><strong>₹{{ "%.2f"|format(item.total) }}</strong></div><div class="progress"><span style="width: {{ (item.total / max_total * 100) if max_total else 0 }}%"></span></div></div>{% endfor %}</div>
+    {% else %}<div class="empty-state"><div class="empty-illustration">◌</div><strong>No spending yet</strong><p>Add your first expense to see the breakdown.</p></div>{% endif %}
+  </article>
+</section>
+<section class="panel recent-panel"><div class="panel-heading"><div><div class="eyebrow">YOUR LATEST ACTIVITY</div><h2>Recent transactions</h2></div><a class="text-link" href="{{ url_for('expenses') }}">View all →</a></div>
+  {% if expenses %}<div class="table-wrap"><table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th class="align-right">AMOUNT</th></tr></thead><tbody>{% for expense in expenses %}<tr><td><div class="transaction-title"><span class="transaction-icon icon-{{ loop.index0 % 5 }}">◈</span><strong>{{ expense.title }}</strong></div></td><td><span class="category-chip">{{ expense.category }}</span></td><td class="date-cell">{{ expense.expense_date }}</td><td class="align-right amount-cell">₹{{ "%.2f"|format(expense.amount) }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state compact"><strong>No transactions to show</strong><p>Your saved expenses will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

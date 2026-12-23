@@ -1,0 +1,14 @@
+services:
+  expense-tracker:
+    build: .
+    container_name: smart-expense-tracker
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: "replace-this-with-a-long-random-value"
+      DATABASE_PATH: /data/expenses.db
+    volumes:
+      - expense_data:/data
+    restart: unless-stopped
+volumes:
+  expense_data:

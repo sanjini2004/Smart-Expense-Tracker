@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Transactions · SmartSpend{% endblock %}
+{% block crumb %}Transactions{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">ALL ACTIVITY</div><h1>Your <span>transactions.</span></h1><p>A complete list of the expenses you have recorded.</p></div><a class="button primary" href="{{ url_for('index') }}#add-expense">＋ Add expense</a></section>
+<section class="panel recent-panel transactions-page"><div class="panel-heading"><div><div class="eyebrow">HISTORY</div><h2>All transactions</h2></div><span class="subtle-label">{{ expenses|length }} records</span></div>
+  {% if expenses %}<div class="table-wrap"><table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody>{% for expense in expenses %}<tr><td><div class="transaction-title"><span class="transaction-icon icon-{{ loop.index0 % 5 }}">◈</span><div><strong>{{ expense.title }}</strong>{% if expense.notes %}<small class="notes">{{ expense.notes }}</small>{% endif %}</div></div></td><td><span class="category-chip">{{ expense.category }}</span></td><td class="date-cell">{{ expense.expense_date }}</td><td class="align-right amount-cell">₹{{ "%.2f"|format(expense.amount) }}</td><td><form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="post" onsubmit="return confirm('Delete this expense?')"><button class="delete-button" title="Delete expense" aria-label="Delete expense">×</button></form></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-illustration">◌</div><strong>Your history is empty</strong><p>Add an expense and it will appear here.</p><a class="button primary" href="{{ url_for('index') }}#add-expense">Add your first expense</a></div>{% endif %}
+</section>
+{% endblock %}
